@@ -1,0 +1,3 @@
+PLACEHOLDER: Full F-Droid store description for Nova Assistant will be added upstream.
+
+Nova runs AI models on your device with voice input, tools, and local memory.

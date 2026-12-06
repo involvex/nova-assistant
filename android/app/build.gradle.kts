@@ -3,6 +3,10 @@ plugins {
     id("dev.flutter.flutter-gradle-plugin")
 }
 
+val releaseKeystorePath = System.getenv("ANDROID_KEYSTORE_PATH")
+val releaseKeystoreFile =
+    releaseKeystorePath?.takeIf { it.isNotBlank() }?.let { file(it) }
+
 android {
     namespace = "dev.nova.assistant"
     compileSdk = 37
@@ -38,11 +42,13 @@ android {
     }
 
     signingConfigs {
-        create("release") {
-            storeFile = file("keystore/release.jks")
-            storePassword = "android"
-            keyAlias = "release"
-            keyPassword = "android"
+        if (releaseKeystoreFile != null && releaseKeystoreFile.exists()) {
+            create("release") {
+                storeFile = releaseKeystoreFile
+                storePassword = System.getenv("ANDROID_KEYSTORE_PASSWORD") ?: ""
+                keyAlias = System.getenv("ANDROID_KEY_ALIAS") ?: ""
+                keyPassword = System.getenv("ANDROID_KEY_PASSWORD") ?: ""
+            }
         }
     }
 
@@ -52,11 +58,9 @@ android {
         }
         getByName("release") {
             isMinifyEnabled = true
-            val releaseKeystore = file("keystore/release.jks")
-            signingConfig = if (releaseKeystore.exists()) {
-                signingConfigs.getByName("release")
-            } else {
-                signingConfigs.getByName("debug")
+            val releaseConfig = signingConfigs.findByName("release")
+            if (releaseConfig != null) {
+                signingConfig = releaseConfig
             }
             proguardFiles(
                 getDefaultProguardFile("proguard-android-optimize.txt"),

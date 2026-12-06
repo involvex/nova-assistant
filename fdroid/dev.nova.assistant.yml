@@ -1,0 +1,42 @@
+# DRAFT — not for fdroiddata submission. Copy/adapt into f-droid/fdroiddata/metadata/.
+# Upstream: https://github.com/involvex/nova-assistant
+
+AntiFeatures:
+  - NonFreeNet
+Categories:
+  - Internet
+  - System
+License: MIT
+AuthorName: involvex
+SourceCode: https://github.com/involvex/nova-assistant
+IssueTracker: https://github.com/involvex/nova-assistant/issues
+
+AutoName: Nova Assistant
+
+RepoType: git
+Repo: https://github.com/involvex/nova-assistant
+
+Builds:
+  - versionName: '0.4.9'
+    versionCode: 8
+    commit: v0.4.9
+    output: build/app/outputs/flutter-apk/app-release.apk
+    srclibs:
+      - flutter@3.48.0-0.5.pre
+    rm:
+      - ios
+      - linux
+      - macos
+      - windows
+      - web
+      - docs
+    build:
+      - $$flutter$$/bin/flutter config --no-analytics
+      - $$flutter$$/bin/flutter pub get
+      - $$flutter$$/bin/flutter build apk --release --target-platform android-arm64
+
+AutoUpdateMode: Version v%v
+UpdateCheckMode: Tags
+UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
+CurrentVersion: '0.4.9'
+CurrentVersionCode: 8

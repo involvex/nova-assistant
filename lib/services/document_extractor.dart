@@ -1,6 +1,6 @@
 import 'dart:io';
 
-import 'package:syncfusion_flutter_pdf/pdf.dart';
+import 'package:flutter_pdf_text/flutter_pdf_text.dart';
 
 class DocumentExtractor {
   /// Supported text-based extensions that can be read directly.
@@ -100,30 +100,26 @@ class DocumentExtractor {
     }
   }
 
-  /// Extract text from a PDF using Syncfusion PDF.
+  /// Extract text from a PDF using flutter_pdf_text (Apache PdfBox on Android).
   static Future<String> _extractPdf(String filePath, String fileName) async {
-    PdfDocument? document;
     try {
       final file = File(filePath);
       final bytes = await file.readAsBytes();
-      document = PdfDocument(inputBytes: bytes);
-      final pageCount = document.pages.count;
+      final document = await PDFDoc.fromPath(filePath);
+      final pageCount = document.length;
       if (pageCount == 0) {
         return '[PDF: $fileName — no pages found]';
       }
 
-      final extractor = PdfTextExtractor(document);
       final buffer = StringBuffer();
       for (var i = 0; i < pageCount; i++) {
-        final pageText = extractor.extractText(
-          startPageIndex: i,
-          endPageIndex: i,
-        );
-        if (pageText.trim().isEmpty) continue;
+        final page = document.pageAt(i);
+        final pageText = (await page.text).trim();
+        if (pageText.isEmpty) continue;
         if (buffer.isNotEmpty) {
           buffer.writeln('\n--- Page ${i + 1} ---\n');
         }
-        buffer.writeln(pageText.trim());
+        buffer.writeln(pageText);
       }
 
       final text = buffer.toString().trim();
@@ -142,8 +138,6 @@ class DocumentExtractor {
       return text;
     } catch (e) {
       return '[Error reading PDF: $e]';
-    } finally {
-      document?.dispose();
     }
   }
 

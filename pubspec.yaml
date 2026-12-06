@@ -59,7 +59,8 @@ dependencies:
 
   # Home Screen Widgets
   home_widget: ^0.9.4
-  syncfusion_flutter_pdf: ^34.2.8
+  # MIT — PDF text extraction (replaces proprietary Syncfusion).
+  flutter_pdf_text: ^0.9.0
   flutter_edge_ai_speech: 0.5.3
   url_launcher: ^6.3.2
   connectivity_plus: ^7.3.1

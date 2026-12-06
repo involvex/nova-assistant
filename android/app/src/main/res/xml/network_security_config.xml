@@ -1,5 +1,13 @@
 <?xml version="1.0" encoding="utf-8"?>
 <network-security-config>
-    <!-- Allow cleartext HTTP to private LAN hosts for Remote LAN inference. -->
-    <base-config cleartextTrafficPermitted="true" />
+    <!-- HTTPS by default; cleartext only for dev / emulator / typical loopback hosts. -->
+    <base-config cleartextTrafficPermitted="false" />
+
+    <domain-config cleartextTrafficPermitted="true">
+        <domain includeSubdomains="true">localhost</domain>
+        <domain includeSubdomains="true">127.0.0.1</domain>
+        <domain includeSubdomains="true">10.0.2.2</domain>
+        <!-- RFC1918 LAN hosts (e.g. Remote LAN Ollama) cannot be expressed as IP ranges
+             in Android domain-config; use HTTPS on the server or a hostname on the LAN. -->
+    </domain-config>
 </network-security-config>

@@ -1,1 +1,1 @@
-PLACEHOLDER: On-device AI assistant — short description for F-Droid (to be supplied).
+On-device AI chat with voice, tools, and local memory

@@ -1,3 +1,18 @@
-PLACEHOLDER: Full F-Droid store description for Nova Assistant will be added upstream.
+Nova Assistant is a local-first AI chat app for Android. Chat, voice input, and device tools run on your phone. AI model files are downloaded separately and stored in the app's private storage.
 
-Nova runs AI models on your device with voice input, tools, and local memory.
+Inference stays on the device by default. You can optionally enable a cloud provider or a remote model server in Settings; only then are the messages you choose sent over the network.
+
+Features:
+* Several on-device models, plus import from storage
+* Voice input
+* Screen capture for vision queries (after system consent)
+* Device tools: alarms, open apps, notes, tasks, and local memory
+* Web fetch only when you ask to read a specific link
+
+Network:
+* Model files are downloaded from Hugging Face and keep their own licenses (Gemma is not open source)
+* Optional cloud providers and remote inference send only the messages you choose to send
+
+Permissions used: microphone, photos, notifications, and screen capture.
+
+Source code (MIT): https://github.com/involvex/nova-assistant

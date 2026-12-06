@@ -68,8 +68,8 @@ class WelcomeScreen extends StatelessWidget {
               children: [
                 _buildFeatureRow(
                   Icons.shield_outlined,
-                  '100% Private',
-                  'No data ever leaves your device',
+                  'Private by default',
+                  'Chat stays on this phone',
                 ),
                 const SizedBox(height: 12),
                 _buildFeatureRow(

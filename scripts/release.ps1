@@ -169,6 +169,35 @@ function Add-ChangelogEntry {
     [System.IO.File]::WriteAllText($changelogPath, $updated)
 }
 
+function Add-FastlaneChangelog {
+    param(
+        [Parameter(Mandatory)]
+        [int] $VersionCode,
+
+        [Parameter(Mandatory)]
+        [string] $Bullet
+    )
+    $dir = Join-Path $RepoRoot 'fastlane\metadata\android\en-US\changelogs'
+    $path = Join-Path $dir "$VersionCode.txt"
+    $text = $Bullet.Trim()
+    if ($text.Length -gt 500) {
+        $text = $text.Substring(0, 500)
+    }
+    if (-not $text.EndsWith("`n")) {
+        $text += "`n"
+    }
+    if ($DryRun) {
+        Write-Host "[dry-run] Write F-Droid changelog $path:`n$text" -ForegroundColor Yellow
+        return $path
+    }
+    if (-not (Test-Path $dir)) {
+        New-Item -ItemType Directory -Path $dir -Force | Out-Null
+    }
+    [System.IO.File]::WriteAllText($path, $text)
+
+    return $path
+}
+
 function Test-CleanWorkingTree {
     $status = git status --porcelain
     if ([string]::IsNullOrWhiteSpace($status)) {
@@ -245,6 +274,7 @@ Test-TagAvailable -Tag $tag
 
 Set-PubspecVersion -NewFull $newFull
 Add-ChangelogEntry -Version $newVersion -Date $date -Bullet $Message
+$fastlaneChangelog = Add-FastlaneChangelog -VersionCode $build -Bullet $Message
 
 Invoke-OrPrint -Command @('flutter', 'pub', 'get') -Description 'flutter pub get'
 Invoke-OrPrint -Command @('flutter', 'analyze') -Description 'flutter analyze'
@@ -273,7 +303,13 @@ if (-not $SkipBuild) {
 }
 
 $commitMsg = "chore(release): v$newVersion"
-Invoke-OrPrint -Command @('git', 'add', 'pubspec.yaml', 'CHANGELOG.md') -Description 'git add'
+$gitAddArgs = @('git', 'add', 'pubspec.yaml', 'CHANGELOG.md')
+if ($fastlaneChangelog -and (Test-Path $fastlaneChangelog)) {
+    $gitAddArgs += $fastlaneChangelog
+} elseif ($DryRun -and $fastlaneChangelog) {
+    $gitAddArgs += $fastlaneChangelog
+}
+Invoke-OrPrint -Command $gitAddArgs -Description 'git add'
 Invoke-OrPrint -Command @('git', 'commit', '-m', $commitMsg) -Description 'git commit'
 Invoke-OrPrint -Command @('git', 'tag', '-a', $tag, '-m', $tag) -Description 'git tag'
 

@@ -148,7 +148,7 @@ class _ReadyScreenState extends State<ReadyScreen>
                   _buildTipRow(
                     Icons.flash_on_rounded,
                     'Fast & private',
-                    'Everything runs on your device',
+                    'Chat runs on your device',
                   ),
                 ],
               ),

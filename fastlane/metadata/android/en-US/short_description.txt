@@ -1,1 +1,1 @@
-PLACEHOLDER: On-device AI assistant — short description for F-Droid (to be supplied).
+On-device AI assistant (Gemma/LiteRT), optional cloud and Hugging Face models

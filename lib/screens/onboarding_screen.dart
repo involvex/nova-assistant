@@ -1,5 +1,6 @@
 import 'package:flutter/material.dart';
 import 'package:shared_preferences/shared_preferences.dart';
+import 'package:nova_assistant/models/privacy_policy_copy.dart';
 import 'package:nova_assistant/screens/assistant_screen.dart';
 
 class OnboardingScreen extends StatefulWidget {
@@ -295,7 +296,7 @@ class _PrivacyPage extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'Nova runs entirely on your device. No data is ever sent to external servers.',
+            PrivacyPolicyCopy.onboardingBody,
             textAlign: TextAlign.center,
             style: Theme.of(context).textTheme.bodyLarge
                 ?.copyWith(color: colorScheme.onSurface.withValues(alpha: 0.7)),

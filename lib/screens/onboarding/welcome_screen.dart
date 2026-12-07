@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nova_assistant/models/privacy_policy_copy.dart';
 
 class WelcomeScreen extends StatelessWidget {
   final VoidCallback onGetStarted;
@@ -48,7 +49,7 @@ class WelcomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'Your private AI assistant that runs\nentirely on your device.',
+            PrivacyPolicyCopy.welcomeSubtitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.grey[400],
@@ -68,8 +69,8 @@ class WelcomeScreen extends StatelessWidget {
               children: [
                 _buildFeatureRow(
                   Icons.shield_outlined,
-                  '100% Private',
-                  'No data ever leaves your device',
+                  'Private by default',
+                  'Chat stays on this phone',
                 ),
                 const SizedBox(height: 12),
                 _buildFeatureRow(

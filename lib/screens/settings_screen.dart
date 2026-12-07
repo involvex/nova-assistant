@@ -12,6 +12,7 @@ import 'package:nova_assistant/models/chat_message.dart';
 import 'package:nova_assistant/models/model_info.dart';
 import 'package:nova_assistant/models/diffusion_model_info.dart';
 import 'package:nova_assistant/models/adult_mode_policy.dart';
+import 'package:nova_assistant/models/privacy_policy_copy.dart';
 import 'package:nova_assistant/models/assistant_language.dart';
 import 'package:nova_assistant/models/assistant_role.dart';
 import 'package:nova_assistant/models/user_preferences.dart';
@@ -230,7 +231,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
             prefs.getBool('settings_high_context') ??
             (kIsWeb || defaultTargetPlatform != TargetPlatform.android);
         _autoCompact = prefs.getBool('settings_auto_compact') ?? true;
-        _adultMode = prefs.getBool(AdultModePolicy.prefsKey) ?? true;
+        _adultMode = AdultModePolicy.readEnabled(prefs);
         _wifiOnlyDownloads =
             prefs.getBool(DownloadNetworkGate.wifiOnlyPrefsKey) ?? false;
         _novaCorePipeline =
@@ -1388,8 +1389,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _infoTile(
         icon: Icons.privacy_tip_outlined,
         title: 'Privacy',
-        subtitle:
-            'All processing happens on-device. No data leaves your phone.',
+        subtitle: PrivacyPolicyCopy.settingsSubtitle,
       ),
       _actionTile(
         icon: Icons.code,

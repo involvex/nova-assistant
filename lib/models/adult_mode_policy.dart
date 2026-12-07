@@ -10,6 +10,13 @@ class AdultModePolicy {
 
   static const prefsKey = 'settings_adult_mode';
 
+  /// Default when the user has never toggled Adult Mode in Settings.
+  static const defaultEnabled = false;
+
+  static bool readEnabled(SharedPreferences prefs) {
+    return prefs.getBool(prefsKey) ?? defaultEnabled;
+  }
+
   /// High-priority lead placed at the start of the system prompt.
   static String systemPromptLead({required bool compact}) {
     if (compact) {
@@ -39,7 +46,7 @@ class AdultModePolicy {
 
   static Future<bool> isEnabled() async {
     final prefs = await SharedPreferences.getInstance();
-    return prefs.getBool(prefsKey) ?? false;
+    return readEnabled(prefs);
   }
 
   static bool isPromptSafe(String prompt) {

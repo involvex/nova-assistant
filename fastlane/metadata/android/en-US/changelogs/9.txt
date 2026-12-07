@@ -1,0 +1,1 @@
+Cleanup and smoother image-model downloads. Leftover AGENT_DBG session ingest is removed (the prefs scrub is unchanged). Z-Image / diffusion download progress stays on the existing 200 ms throttle, instead of rewriting the download list on every network chunk.

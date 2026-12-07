@@ -1,3 +1,32 @@
-PLACEHOLDER: Full F-Droid store description for Nova Assistant will be added upstream.
+Nova Assistant is a local-first AI assistant for Android. By default, chat runs on your device with Gemma and other LiteRT models (via Flutter Edge AI). You do not need a cloud account for that.
 
-Nova runs AI models on your device with voice input, tools, and local memory.
+Optional network features can send data off the device when you use them. These include model and image-weight downloads from Hugging Face, optional cloud chat backends, Remote LAN inference, MCP connections you configure, and tools such as web search (which opens the system search/browser). Do not assume that nothing ever leaves the device.
+
+On-device chat models
+SmolLM-135M, FastVLM-0.5B (vision), Gemma 3 1B, and Gemma 4 E2B. You can also import a .litertlm or .task file from storage. GGUF is not supported on the device; large/GGUF models can be used via Remote LAN (llama-server or Ollama on your Wi-Fi). On phones with about 6 GB RAM or less, smaller models such as SmolLM or Gemma 3 1B are the practical choice.
+
+Optional Hugging Face downloads
+The app can browse and download chat models and (separately) on-device image-generation weights from Hugging Face. Some repositories are gated and need a Hugging Face token and licence acceptance. Downloads can be hundreds of MB to several GB. You can restrict Hub downloads to Wi-Fi. The model browser also lists optional "uncensored" / "abliterated" Gemma builds.
+
+Optional cloud backends
+Smart routing is off by default, so chat stays on-device unless you turn it on or pin a cloud model. Supported providers in Settings are Kilo Gateway, OpenRouter, Groq, and Opencode Zen (OpenAI-compatible HTTP APIs). API tokens are stored in secure storage on the device and are not included in settings backups. If you use a cloud provider, the chat content of those turns is sent to that provider.
+
+Other features
+• Voice input and on-device text-to-speech
+• Screen awareness (MediaProjection screenshots) for vision models
+• Device tools: time, alarms, open apps, web search, SMS, settings, screenshot, and on-device image generation (Z-Image Turbo; FLUX.2-klein is listed in the catalog). A weather tool exists in the UI, but the current Android implementation is still a placeholder and does not call a live weather API
+• Local tasks and notes, plus optional RAG memory (off by default)
+• MCP tools over HTTP/SSE and stdio
+• Beginner and Expert UI, with onboarding
+• Battery-aware idle unload of the on-device model
+• Home screen widgets
+• Android 8.0+ (API 26); arm64 recommended
+
+Adult Mode
+Adult Mode is a Settings toggle. When it is on, the app steers the local system prompt so the assistant answers health, legal adult, and creative topics more directly, without safety lectures. The prompt still tells the model to refuse harm to minors, non-consensual acts, and instructions for real-world violent or financial crime. This is on-device prompt steering only; it cannot fully override refusals built into a model's weights, and there is no separate cloud moderator. When Adult Mode is on, the keyword filter for on-device image-generation prompts is also skipped. When you have never changed the setting, Adult Mode is off by default.
+
+Anti-Features
+• NonFreeNet: the app can use proprietary network services — Hugging Face for optional model downloads, and optional cloud APIs (Kilo Gateway, OpenRouter, Groq, Opencode Zen)
+• NonFreeAssets: model and image-generation weights downloaded from Hugging Face (including Gemma) are not Free Software. They are fetched at runtime with your consent, not bundled in the APK
+
+License: MIT.

@@ -1,11 +1,14 @@
 # DRAFT — not for fdroiddata submission. Copy/adapt into f-droid/fdroiddata/metadata/.
 # Upstream: https://github.com/involvex/nova-assistant
+#
+# Builds.commit: v0.4.9 does not contain the fastlane listing (descriptions,
+# changelogs, screenshots). First submission should use the next tagged release
+# (e.g. v0.4.10 / versionCode 9) after that listing lands on main.
 
 AntiFeatures:
   - NonFreeNet
 Categories:
   - Internet
-  - System
 License: MIT
 AuthorName: involvex
 SourceCode: https://github.com/involvex/nova-assistant
@@ -15,6 +18,14 @@ AutoName: Nova Assistant
 
 RepoType: git
 Repo: https://github.com/involvex/nova-assistant
+
+MaintainerNotes: |-
+  After a local model is installed, chat works offline.
+  Settings also offers optional proprietary cloud APIs (OpenRouter, Groq,
+  Opencode Zen, Kilo Gateway) and optional remote LAN inference.
+  LiteRT Maven AARs and Flutter Edge AI native libraries ship as prebuilt
+  binaries. Do not hide them with scanignore; handle scanner findings with
+  F-Droid maintainers at submission time.
 
 Builds:
   - versionName: '0.4.9'
@@ -30,9 +41,18 @@ Builds:
       - windows
       - web
       - docs
-    build:
+    sudo:
+      - apt-get update || true
+      - apt-get install -y openjdk-17-jdk-headless
+      - update-alternatives --auto java
+    prebuild:
+      - export PUB_CACHE=$(pwd)/.pub-cache
       - $$flutter$$/bin/flutter config --no-analytics
       - $$flutter$$/bin/flutter pub get
+    scandelete:
+      - .pub-cache
+    build:
+      - export PUB_CACHE=$(pwd)/.pub-cache
       - $$flutter$$/bin/flutter build apk --release --flavor foss --target-platform android-arm64
 
 AutoUpdateMode: Version v%v

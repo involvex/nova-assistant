@@ -1,0 +1,1 @@
+Aufräumen und ruhigere Downloads für Bildmodelle. Die übrig gebliebene AGENT_DBG-Session-Erfassung ist entfernt (das Bereinigen der Prefs ist unverändert). Der Download-Fortschritt von Z-Image / Diffusion bleibt bei der vorhandenen 200-ms-Drossel, statt die Liste bei jedem Netzwerk-Chunk neu zu schreiben.

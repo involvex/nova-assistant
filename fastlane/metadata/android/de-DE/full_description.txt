@@ -1,0 +1,32 @@
+Nova Assistant ist ein local-first KI-Assistent für Android. Standardmäßig läuft der Chat auf dem Gerät mit Gemma und anderen LiteRT-Modellen (über Flutter Edge AI). Dafür ist kein Cloud-Konto nötig.
+
+Optionale Netzwerkfunktionen können Daten vom Gerät senden, sobald du sie nutzt: Modell- und Bildgewichte von Hugging Face, optionale Cloud-Backends, Remote-LAN-Inferenz, von dir eingerichtete MCP-Verbindungen und die Websuche (öffnet die Systemsuche bzw. den Browser). Geh nicht davon aus, dass nie Daten das Gerät verlassen.
+
+Chat-Modelle auf dem Gerät
+SmolLM-135M, FastVLM-0.5B (Vision), Gemma 3 1B und Gemma 4 E2B. Zusätzlich kannst du eine .litertlm- oder .task-Datei aus dem Speicher importieren. GGUF läuft nicht auf dem Gerät; große bzw. GGUF-Modelle sind über Remote LAN nutzbar (llama-server oder Ollama im WLAN). Auf Handys mit etwa 6 GB RAM oder weniger sind kleinere Modelle wie SmolLM oder Gemma 3 1B die praxisnahe Wahl.
+
+Optionale Downloads von Hugging Face
+Die App kann Chat-Modelle und Gewichte für die Bildgenerierung auf dem Gerät von Hugging Face durchsuchen und laden. Manche Repositories sind gated und brauchen einen Hugging-Face-Token sowie die Annahme der Lizenz. Downloads können mehrere hundert MB bis mehrere GB groß sein und sich auf WLAN beschränken lassen. Im Modell-Browser gibt es außerdem optionale „uncensored“- bzw. „abliterated“-Gemma-Varianten.
+
+Optionale Cloud-Backends
+Smart Routing ist standardmäßig aus, der Chat bleibt also auf dem Gerät, bis du es einschaltest oder ein Cloud-Modell fest einstellst. In den Einstellungen gibt es Kilo Gateway, OpenRouter, Groq und Opencode Zen (OpenAI-kompatible HTTP-APIs). API-Tokens liegen in sicherem Speicher auf dem Gerät und stecken nicht in Einstellungs-Backups. Wenn du ein Cloud-Backend nutzt, gehen die Chat-Inhalte dieser Turns an den jeweiligen Anbieter.
+
+Weitere Funktionen
+• Spracheingabe und Text-to-Speech auf dem Gerät
+• Bildschirmerkennung (MediaProjection-Screenshots) für Vision-Modelle
+• Geräte-Werkzeuge: Uhrzeit, Wecker, Apps öffnen, Websuche, SMS, Einstellungen, Screenshot und Bildgenerierung auf dem Gerät (Z-Image Turbo; FLUX.2-klein steht im Katalog). Ein Wetter-Werkzeug ist sichtbar, die Android-Umsetzung ist aber noch ein Platzhalter ohne Live-API
+• Lokale Aufgaben und Notizen sowie optionales RAG-Gedächtnis (standardmäßig aus)
+• MCP-Werkzeuge über HTTP/SSE und stdio
+• Einsteiger- und Experten-Oberfläche mit Onboarding
+• Akku-abhängiges Entladen des On-Device-Modells im Leerlauf
+• Homescreen-Widgets
+• Android 8.0+ (API 26); arm64 empfohlen
+
+Adult Mode
+Adult Mode ist ein Schalter in den Einstellungen. Ist er an, steuert die App den lokalen System-Prompt so, dass der Assistent Themen zu Gesundheit, legalen Erwachseneninhalten und kreativem Schreiben direkter beantwortet, ohne Sicherheitsbelehrungen. Der Prompt weist das Modell weiter an, Schaden an Minderjährigen, nicht einvernehmliche Handlungen und Anleitungen zu realer Gewalt- oder Wirtschaftskriminalität abzulehnen. Das ist nur Prompt-Steuerung auf dem Gerät: Weigerungen in den Modellgewichten lassen sich damit nicht vollständig umgehen, und es gibt keinen Cloud-Moderator. Ist Adult Mode an, entfällt außerdem der Schlüsselwort-Filter für Prompts der Bildgenerierung. Wenn du die Einstellung noch nie geändert hast, ist Adult Mode standardmäßig aus.
+
+Anti-Features
+• NonFreeNet: Die App kann proprietäre Netzdienste nutzen — Hugging Face für optionale Modell-Downloads sowie optionale Cloud-APIs (Kilo Gateway, OpenRouter, Groq, Opencode Zen)
+• NonFreeAssets: Modell- und Bildgenerierungs-Gewichte von Hugging Face (einschließlich Gemma) sind keine Freie Software. Sie werden zur Laufzeit mit deiner Zustimmung geladen, nicht in der APK mitgeliefert
+
+Lizenz: MIT.

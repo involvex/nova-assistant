@@ -1,10 +1,18 @@
 import 'package:flutter_test/flutter_test.dart';
 import 'package:nova_assistant/models/adult_mode_policy.dart';
+import 'package:shared_preferences/shared_preferences.dart';
 
 void main() {
   group('AdultModePolicy', () {
     test('prefsKey is stable', () {
       expect(AdultModePolicy.prefsKey, 'settings_adult_mode');
+    });
+
+    test('defaultEnabled is false when preference is unset', () {
+      expect(AdultModePolicy.defaultEnabled, isFalse);
+      SharedPreferences.setMockInitialValues(<String, Object>{});
+      final prefs = SharedPreferences.getInstance();
+      expect(prefs.then(AdultModePolicy.readEnabled), completion(isFalse));
     });
 
     test(

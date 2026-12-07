@@ -2,7 +2,7 @@
 
 > An on-device AI assistant powered by Gemma, built with Flutter.
 
-Nova runs AI models entirely on your device — no chat data is sent to external servers. Voice input, screen awareness, tools, RAG memory, and MCP integrations are all local-first.
+Nova is local-first: chat runs on your device by default. Optional cloud or remote models, Hugging Face downloads, MCP, and some tools can send data off the device when you enable or use them. Voice input, screen awareness, tools, RAG memory, and MCP integrations stay on-device unless you opt into network features.
 
 **Docs site:** [GitHub Pages](https://involvex.github.io/nova-assistant/) (after Pages is enabled) · source in [`docs/`](docs/)
 

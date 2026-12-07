@@ -64,7 +64,7 @@ class SettingsBackupService {
               prefs.getBool('settings_high_context') ??
               (kIsWeb || defaultTargetPlatform != TargetPlatform.android),
           'autoCompact': prefs.getBool('settings_auto_compact') ?? true,
-          'adultMode': prefs.getBool(AdultModePolicy.prefsKey) ?? false,
+          'adultMode': AdultModePolicy.readEnabled(prefs),
           'debugMode': prefs.getBool('settings_debug_mode') ?? false,
           'knowledgeBaseEnabled':
               prefs.getBool(KnowledgeBaseService.enabledPrefsKey) ?? true,

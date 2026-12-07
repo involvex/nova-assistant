@@ -118,6 +118,7 @@ app.*.symbols
 !/dev/ci/**/Gemfile.lock
 *.png
 !fastlane/metadata/android/en-US/images/icon.png
+!fastlane/metadata/android/en-US/images/phoneScreenshots/*.png
 
 # Stale Android tree backups
 android.backup/

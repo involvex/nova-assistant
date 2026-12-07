@@ -14,6 +14,56 @@ rootProject.layout.buildDirectory.value(newBuildDir)
 subprojects {
     if (project == rootProject) return@subprojects
 
+    pluginManager.withPlugin("com.android.library") {
+        extensions.configure<com.android.build.gradle.LibraryExtension> {
+            if (productFlavors.isEmpty()) {
+                flavorDimensions.add("distribution")
+                productFlavors {
+                    create("foss") {
+                        dimension = "distribution"
+                    }
+                    create("play") {
+                        dimension = "distribution"
+                        isDefault = true
+                    }
+                }
+            }
+        }
+
+        if (name == "flutter_edge_ai_mediapipe") {
+            afterEvaluate {
+                val implementation =
+                    configurations.findByName("implementation") ?: return@afterEvaluate
+                val visionGenerator = implementation.dependencies
+                    .filterIsInstance<org.gradle.api.artifacts.ExternalModuleDependency>()
+                    .firstOrNull { dep ->
+                        dep.group == "com.google.mediapipe" &&
+                            dep.name == "tasks-vision-image-generator"
+                    }
+                if (visionGenerator != null) {
+                    implementation.dependencies.remove(visionGenerator)
+                    dependencies.add(
+                        "playImplementation",
+                        "${visionGenerator.group}:${visionGenerator.name}:${visionGenerator.version}",
+                    )
+                }
+            }
+        }
+
+        configurations.configureEach {
+            val configurationName = name
+            if (
+                configurationName.contains("foss", ignoreCase = true) &&
+                configurationName.contains("RuntimeClasspath", ignoreCase = true)
+            ) {
+                exclude(group = "com.google.android.play")
+                exclude(group = "com.google.android.gms")
+                exclude(group = "com.google.firebase")
+                exclude(group = "com.google.android.datatransport")
+            }
+        }
+    }
+
     // Ensure :app is configured before plugin subprojects so that the FlutterPlugin
     // creates the "flutter" extension on each plugin project before its build.gradle.kts
     // tries to access it (e.g. android_file_picker reads flutter.compileSdkVersion).

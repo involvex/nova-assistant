@@ -98,12 +98,12 @@ jobs:
       - name: Install dependencies
         run: flutter pub get
 
-      - name: Build debug APK
-        run: flutter build apk --debug --no-tree-shake-icons
+      - name: Build debug APK (play flavor)
+        run: flutter build apk --debug --flavor play --no-tree-shake-icons
 
       - name: Upload APK artifact
         uses: actions/upload-artifact@v4
         with:
           name: debug-apk
-          path: build/app/outputs/flutter-apk/app-debug.apk
+          path: build/app/outputs/flutter-apk/app-play-debug.apk
           retention-days: 7

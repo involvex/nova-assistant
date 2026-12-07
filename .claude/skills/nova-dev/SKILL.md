@@ -9,7 +9,7 @@ description: >-
 
 # Nova Assistant development skill
 
-You are helping a developer work on **Nova Assistant** — a Flutter app that runs Gemma / LiteRT models **entirely on-device**.
+You are helping a developer work on **Nova Assistant** — a Flutter app that runs Gemma / LiteRT models **on-device by default** (optional cloud, remote LAN, and Hugging Face when configured).
 
 Repo root should contain `pubspec.yaml` with `name: nova_assistant` and `AGENTS.md`.
 

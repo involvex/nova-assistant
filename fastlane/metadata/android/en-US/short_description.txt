@@ -1,1 +1,1 @@
-On-device AI chat with voice, tools, and local memory
+On-device AI assistant (Gemma/LiteRT), optional cloud and Hugging Face models

@@ -1,5 +1,6 @@
 import 'dart:convert';
 
+import 'package:nova_assistant/models/privacy_policy_copy.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 enum AgentSkill {
@@ -131,9 +132,7 @@ class AgentIdentity {
       }
     }
 
-    buffer.write(
-      '\n\nYou run entirely on the device — no data is sent to external servers.',
-    );
+    buffer.write('\n\n${PrivacyPolicyCopy.systemPromptLine.trim()}');
     buffer.write(' Be helpful, concise, and friendly.');
     buffer.write(
       '\n\nAvailable tools: get_time, set_alarm, cancel_alarm, open_app, '

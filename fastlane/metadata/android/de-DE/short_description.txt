@@ -1,0 +1,1 @@
+On-Device-KI-Assistent (Gemma/LiteRT), optional Cloud und Hugging-Face-Modelle

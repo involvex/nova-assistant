@@ -913,7 +913,7 @@ class ModelOrchestrator {
     final highContextChanged = _highContextEnabled != nextHighContext;
     _highContextEnabled = nextHighContext;
     _autoCompactEnabled = prefs.getBool('settings_auto_compact') ?? true;
-    final adultMode = prefs.getBool(AdultModePolicy.prefsKey) ?? true;
+    final adultMode = AdultModePolicy.readEnabled(prefs);
     if (invalidateChatOnAdultChange && _adultModeEnabled != adultMode) {
       _adultModeEnabled = adultMode;
       _activeChat = null;

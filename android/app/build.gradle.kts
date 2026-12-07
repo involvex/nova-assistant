@@ -26,6 +26,17 @@ android {
         multiDexEnabled = true
     }
 
+    flavorDimensions += "distribution"
+    productFlavors {
+        create("foss") {
+            dimension = "distribution"
+        }
+        create("play") {
+            dimension = "distribution"
+            isDefault = true
+        }
+    }
+
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_17
         targetCompatibility = JavaVersion.VERSION_17
@@ -103,9 +114,25 @@ dependencies {
     // checkReleaseDuplicateClasses (same org.tensorflow.lite.* in both AARs).
     // Z-Image uses CompiledModel + GPU FP32; FLUX stub still uses Interpreter
     // from this same artifact (package org.tensorflow.lite stays).
-    implementation("com.google.ai.edge.litert:litert:2.3.0")
-    implementation("com.google.ai.edge.litert:litert-gpu:2.3.0")
+    // `litert-api` pulls Play Asset Delivery; keep it on the play flavour only.
+    add("playImplementation", "com.google.ai.edge.litert:litert:2.3.0")
+    add("playImplementation", "com.google.ai.edge.litert:litert-gpu:2.3.0")
+    add("fossImplementation", "com.google.ai.edge.litert:litert:2.3.0")
+    add("fossImplementation", "com.google.ai.edge.litert:litert-gpu:2.3.0")
 
     // JVM unit tests for the Z-Image Turbo host-loop math (no Android runtime).
     testImplementation("junit:junit:4.13.2")
+}
+
+configurations.configureEach {
+    val configurationName = name
+    if (
+        configurationName.contains("foss", ignoreCase = true) &&
+        configurationName.contains("RuntimeClasspath", ignoreCase = true)
+    ) {
+        exclude(group = "com.google.android.play")
+        exclude(group = "com.google.android.gms")
+        exclude(group = "com.google.firebase")
+        exclude(group = "com.google.android.datatransport")
+    }
 }

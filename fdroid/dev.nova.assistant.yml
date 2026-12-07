@@ -20,7 +20,7 @@ Builds:
   - versionName: '0.4.9'
     versionCode: 8
     commit: v0.4.9
-    output: build/app/outputs/flutter-apk/app-release.apk
+    output: build/app/outputs/flutter-apk/app-foss-release.apk
     srclibs:
       - flutter@3.48.0-0.5.pre
     rm:
@@ -33,7 +33,7 @@ Builds:
     build:
       - $$flutter$$/bin/flutter config --no-analytics
       - $$flutter$$/bin/flutter pub get
-      - $$flutter$$/bin/flutter build apk --release --target-platform android-arm64
+      - $$flutter$$/bin/flutter build apk --release --flavor foss --target-platform android-arm64
 
 AutoUpdateMode: Version v%v
 UpdateCheckMode: Tags

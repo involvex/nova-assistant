@@ -13,6 +13,7 @@ import 'package:nova_assistant/models/diffusion_model_info.dart';
 import 'package:nova_assistant/models/uncensored_model_catalog.dart';
 import 'package:nova_assistant/services/diffusion_download_service.dart';
 import 'package:nova_assistant/services/zimage_tensor_extraction.dart';
+import 'package:nova_assistant/build_distribution.dart';
 import 'package:nova_assistant/utils/secure_prefs.dart';
 
 class InstalledModel {
@@ -589,6 +590,11 @@ class ModelManager {
         return 'Unsupported format: $ext — only .litertlm and .task are supported';
       }
 
+      final fossBlock = fossTaskModelBlockedMessage(ext);
+      if (fossBlock != null) {
+        return fossBlock;
+      }
+
       // File looks valid
       return null;
     } catch (e) {
@@ -667,6 +673,12 @@ class ModelManager {
 
       final fileName = p.basename(filePath);
       final ext = p.extension(fileName).toLowerCase();
+
+      final fossBlock = fossTaskModelBlockedMessage(ext);
+      if (fossBlock != null) {
+        _statusController.add(fossBlock);
+        return null;
+      }
 
       if (ext != '.litertlm' && ext != '.task') {
         final hint = ext == '.gguf'

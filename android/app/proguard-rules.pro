@@ -31,6 +31,13 @@
 -dontwarn com.google.mediapipe.proto.CalculatorProfileProto$CalculatorProfile
 -dontwarn com.google.mediapipe.proto.GraphTemplateProto$CalculatorGraphTemplate
 
+# foss flavour excludes datatransport/play from the runtime classpath; MediaPipe
+# references those types only on its optional remote-logging path.
+-dontwarn com.google.android.datatransport.**
+-dontwarn com.google.android.play.**
+-dontwarn com.google.android.gms.**
+-dontwarn com.google.firebase.**
+
 -dontwarn androidx.window.extensions.WindowExtensions
 -dontwarn androidx.window.extensions.WindowExtensionsProvider
 -dontwarn androidx.window.extensions.area.ExtensionWindowAreaPresentation

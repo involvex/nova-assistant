@@ -55,7 +55,7 @@ jobs:
         run: flutter test --coverage
 
       - name: Build Android APK
-        run: flutter build apk --debug
+        run: flutter build apk --debug --flavor play
 
   codeql:
     name: CodeQL
@@ -96,7 +96,7 @@ jobs:
         run: flutter pub get
 
       - name: Build Android project for CodeQL
-        run: flutter build apk --debug
+        run: flutter build apk --debug --flavor play
 
       - name: Perform CodeQL analysis
         uses: github/codeql-action/analyze@v3

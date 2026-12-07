@@ -1,7 +1,7 @@
 # AGENTS.md - Nova Assistant
 
-> **Nova** is an on-device AI assistant powered by Gemma, built with Flutter.
-> All AI inference runs locally on the device - no data is sent to external servers.
+> **Nova** is a local-first AI assistant powered by Gemma, built with Flutter.
+> Chat runs on the device by default; optional cloud, remote LAN, Hugging Face downloads, and MCP can send data off-device when enabled or used.
 
 **Human docs:** [`docs/`](docs/) (GitHub Pages) · **Agent skill:** [`.cursor/skills/nova-dev`](.cursor/skills/nova-dev/SKILL.md)
 (also synced to [`.agents/skills/nova-dev`](.agents/skills/nova-dev/SKILL.md) and
@@ -35,7 +35,7 @@ When a developer says *use the nova_dev skill to setup and build the app* or
 
 Nova is a Flutter-based mobile AI assistant that:
 
-- Runs AI models entirely on-device using `flutter_edge_ai` (Flutter Edge AI)
+- Runs chat on-device by default via `flutter_edge_ai` (Flutter Edge AI); optional cloud APIs and remote LAN when configured
 - Supports multiple inference engines (LiteRtLm, MediaPipe)
 - Provides voice input, screen capture, and tool execution capabilities
 - Uses RAG (Retrieval-Augmented Generation) with local memory
@@ -665,14 +665,16 @@ The web platform has several limitations:
 
 ### Data Privacy
 
-- All AI inference runs **entirely on-device** - no data is sent to external servers
+- **Local-first by default** — on-device LiteRT/Gemma chat does not require a cloud account
+- **Optional network features** (user-initiated or enabled in Settings) can send data off the device: Hugging Face model/image downloads, cloud chat backends (Kilo Gateway, OpenRouter, Groq, Opencode Zen), remote LAN inference, configured MCP servers, and tools such as `search_web` / `webfetch`
 - Chat history is stored locally via SharedPreferences
 - Model files are stored in the app's documents directory
 - No analytics or telemetry by default
+- Cloud provider API tokens are stored in secure storage and are not included in settings backups
 - Exception: the `webfetch` tool makes an outbound HTTP(S) request **only when
   the user asks to read a specific link** (the query must contain a URL or
   fetch/read phrasing). Only the requested page content enters model context;
-  nothing else is transmitted.
+  nothing else is transmitted beyond that request.
 
 ### Permissions
 

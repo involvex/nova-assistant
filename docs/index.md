@@ -7,8 +7,8 @@ title: Nova Assistant Docs
 
 # Nova Assistant
 
-**On-device AI assistant** powered by Gemma, built with Flutter.
-All inference runs locally — no chat data is sent to external servers.
+**Local-first AI assistant** powered by Gemma, built with Flutter.
+Chat runs on your device by default. Optional cloud or remote models, Hugging Face downloads, MCP, and some tools can send data off the device when you enable or use them.
 
 ## Documentation
 

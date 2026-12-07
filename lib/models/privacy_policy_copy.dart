@@ -24,4 +24,12 @@ class PrivacyPolicyCopy {
       'Nova is local-first: chat runs on your device by default. Optional cloud '
       'or remote models, Hugging Face downloads, MCP, and some tools can send '
       'data off the device when you enable or use them.';
+
+  /// Beginner onboarding welcome hero (two lines).
+  static const welcomeSubtitle =
+      'Your private, local-first assistant.\n'
+      'Chat runs on your device by default.';
+
+  /// Docs site / AGENTS overview (markdown).
+  static const docsLead = readmeLead;
 }

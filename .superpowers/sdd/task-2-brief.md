@@ -38,7 +38,7 @@ New StatefulWidget with:
 #### Page 3: Privacy
 - Icon (security_outlined)
 - "Privacy First" heading
-- Text: "Nova runs entirely on your device. No data is ever sent to external servers."
+- Text: local-first onboarding copy (`PrivacyPolicyCopy.onboardingBody` in `lib/models/privacy_policy_copy.dart`).
 - List of permissions: mic, photos, screen capture
 
 #### Bottom Controls

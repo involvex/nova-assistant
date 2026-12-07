@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:nova_assistant/models/privacy_policy_copy.dart';
 
 class WelcomeScreen extends StatelessWidget {
   final VoidCallback onGetStarted;
@@ -48,7 +49,7 @@ class WelcomeScreen extends StatelessWidget {
           ),
           const SizedBox(height: 16),
           Text(
-            'Your private AI assistant that runs\nentirely on your device.',
+            PrivacyPolicyCopy.welcomeSubtitle,
             textAlign: TextAlign.center,
             style: TextStyle(
               color: Colors.grey[400],

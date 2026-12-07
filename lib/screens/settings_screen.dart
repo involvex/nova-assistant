@@ -1388,8 +1388,7 @@ class _SettingsScreenState extends State<SettingsScreen> {
       _infoTile(
         icon: Icons.privacy_tip_outlined,
         title: 'Privacy',
-        subtitle:
-            'All processing happens on-device. No data leaves your phone.',
+        subtitle: 'On-device chat. Network only for downloads and optional cloud or remote providers.',
       ),
       _actionTile(
         icon: Icons.code,

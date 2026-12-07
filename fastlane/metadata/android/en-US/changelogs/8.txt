@@ -1,0 +1,4 @@
+* Migrated on-device inference to Flutter Edge AI 2.0
+* On-device Z-Image Turbo image generation
+* Beginner chat keeps generated images attached
+* Cleaner image-generation prompts (greetings and punctuation stripped)

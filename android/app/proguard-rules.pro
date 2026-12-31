@@ -51,3 +51,7 @@
 -dontwarn androidx.window.sidecar.SidecarInterface
 -dontwarn androidx.window.sidecar.SidecarProvider
 -dontwarn androidx.window.sidecar.SidecarWindowLayoutInfo
+
+# pdfbox-android still references JP2ForAndroid for JPEG2000 images. That
+# decoder was dropped for 16 KB ELF alignment; Nova only extracts PDF text.
+-dontwarn com.gemalto.jp2.JP2Decoder

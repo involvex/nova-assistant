@@ -651,6 +651,9 @@ chore: update dependencies
 - **NDK Version**: 28.2.13676358
 - **ABI Filter**: `arm64-v8a` only (64-bit devices)
 - **Java/Kotlin**: JVM 17
+- **Flutter 3.50+ toolchain**: Gradle >= 9.5.0 and AGP >= 9.3.1 (this repo pins Gradle 9.5.1 and AGP 9.3.3). Kotlin 2.3.20 is kept because `android.builtInKotlin=true` skips Flutter's KGP floor.
+- **PDF extraction**: `flutter_pdf_text` is vendored at `third_party/flutter_pdf_text` (MIT fork of 0.9.0, Android Gradle modernized for AGP 9). Bump via that module's `android/build.gradle.kts`; do not re-add hosted `flutter_pdf_text: ^0.9.0` without checking AGP / Gradle floors.
+- **AGP 9 R8 paths**: keep `android/build.gradle.kts` build-dir redirects in a `subprojects` block *before* the block that calls `evaluationDependsOn(":app")`. Combining them makes release `minify*ReleaseWithR8` look for `android/app/build/.../proguard-android-optimize.txt-*`.
 
 ### Web Limitations
 

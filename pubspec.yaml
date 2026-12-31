@@ -60,7 +60,10 @@ dependencies:
   # Home Screen Widgets
   home_widget: ^0.9.4
   # MIT — PDF text extraction (replaces proprietary Syncfusion).
-  flutter_pdf_text: ^0.9.0
+  # Vendored in third_party/flutter_pdf_text: hosted 0.9.0 is incompatible with AGP 9.
+  # Do not switch back to hosted 0.9.0 without checking AGP / Gradle floors.
+  flutter_pdf_text:
+    path: third_party/flutter_pdf_text
   flutter_edge_ai_speech: 0.5.3
   url_launcher: ^6.3.2
   connectivity_plus: ^7.3.1

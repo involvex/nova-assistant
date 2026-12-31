@@ -18,6 +18,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   MediaPipe inference, rejects imported `.task` models, and excludes Google
   Play / GMS / Firebase / Data Transport from the runtime classpath.
 - Copy button on fenced code blocks in chat bubbles.
+- Release R8 keep rule for PdfBox `JP2Decoder` after JP2ForAndroid was
+  removed for 16 KB alignment.
 
 ### Changed
 

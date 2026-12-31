@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nova_assistant/models/chat_message.dart';
 import 'package:nova_assistant/services/chat_history_service.dart';
 

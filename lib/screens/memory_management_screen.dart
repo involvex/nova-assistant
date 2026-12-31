@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nova_assistant/services/memory_service.dart';
 
 class MemoryManagementScreen extends StatefulWidget {

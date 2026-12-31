@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Tappable suggestion chip for empty-state starters and follow-up prompts.
 class SuggestionChip extends StatelessWidget {

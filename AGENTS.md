@@ -82,6 +82,7 @@ Nova is a Flutter-based mobile AI assistant that:
 
 | Package | Version | Purpose |
 |---------|---------|---------|
+| `material_ui` | ^1.14.0 | Material widgets (`package:material_ui/material_ui.dart`) |
 | `flutter_markdown` | ^0.7.6 | Markdown rendering |
 | `image_picker` | ^1.1.2 | Image selection from gallery |
 | `file_picker` | ^11.0.2 | File selection |
@@ -413,6 +414,7 @@ import 'package:flutter/services.dart';
 
 // 3. Package imports
 import 'package:flutter_edge_ai/flutter_edge_ai.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 
 // 4. Project imports
@@ -427,6 +429,7 @@ import 'package:nova_assistant/services/model_manager.dart';
 3. **Use `withValues()`** instead of `withOpacity()` for color
 4. **Always include `key` parameter** in widget constructors
 5. **Use `copyWith()`** for immutable data updates
+6. **Import Material from** `package:material_ui/material_ui.dart` (Flutter 3.47+ deprecates `package:flutter/material.dart`)
 
 ```dart
 class MyWidget extends StatelessWidget {

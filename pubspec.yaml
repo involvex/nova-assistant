@@ -49,6 +49,8 @@ dependencies:
   # UI
   flutter_markdown_plus: ^1.0.7
   cupertino_icons: ^1.0.8
+  # Flutter 3.47+ deprecates package:flutter/material.dart.
+  material_ui: ^1.14.0
   file_picker: ^12.3.0
   image_picker: ^1.1.2
   package_info_plus: ^10.2.1

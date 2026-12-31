@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import 'package:nova_assistant/ai/bootstrap.dart';
 import 'package:nova_assistant/ai/router/routing_preset.dart';

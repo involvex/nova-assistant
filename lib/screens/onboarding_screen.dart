@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:nova_assistant/models/privacy_policy_copy.dart';
 import 'package:nova_assistant/screens/assistant_screen.dart';

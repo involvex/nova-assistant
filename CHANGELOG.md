@@ -32,6 +32,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - CI, CodeQL, and GitHub Release APK builds use `--flavor play`.
 - `scripts/release.ps1` builds `--flavor play` by default (`-Flavor foss`
   for the F-Droid APK) and looks for the flavored artifact names.
+- Material widgets now import `package:material_ui/material_ui.dart`
+  instead of the deprecated `package:flutter/material.dart`.
 
 ## [0.4.9] - 2026-10-14
 

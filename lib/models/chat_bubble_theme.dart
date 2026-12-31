@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nova_assistant/theme/nova_palettes.dart';
 
 /// Legacy chat-bubble theme wrapper — maps onto [NovaPalette].

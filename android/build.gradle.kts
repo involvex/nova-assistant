@@ -2,6 +2,8 @@ allprojects {
     repositories {
         google()
         mavenCentral()
+        // flutter_pdf_text runtime JP2 decoder (com.github.Tgo1014:JP2ForAndroid).
+        maven { url = uri("https://jitpack.io") }
     }
 }
 
@@ -10,6 +12,26 @@ val newBuildDir: Directory =
         .dir("../../build")
         .get()
 rootProject.layout.buildDirectory.value(newBuildDir)
+
+// Redirect every subproject build directory in its own pass. A later
+// evaluationDependsOn(":app") can configure :app before :app's own
+// subprojects iteration; AGP 9 then bakes getDefaultProguardFile() to
+// android/app/build while the default rules are written under build/app.
+subprojects {
+    if (project == rootProject) return@subprojects
+
+    val projectPath = project.projectDir.absolutePath
+    val skipRedirect = projectPath.contains(".pub-cache") ||
+                       projectPath.contains("Pub\\Cache") ||
+                       projectPath.contains("Pub/Cache") ||
+                       projectPath.contains("Pub") ||
+                       projectPath.contains(".dart_tool")
+
+    if (!skipRedirect) {
+        val newSubprojectBuildDir = newBuildDir.dir(project.name)
+        project.layout.buildDirectory.value(newSubprojectBuildDir)
+    }
+}
 
 subprojects {
     if (project == rootProject) return@subprojects
@@ -69,18 +91,6 @@ subprojects {
     // tries to access it (e.g. android_file_picker reads flutter.compileSdkVersion).
     if (project.name != "app") {
         evaluationDependsOn(":app")
-    }
-
-    val projectPath = project.projectDir.absolutePath
-    val skipRedirect = projectPath.contains(".pub-cache") ||
-                       projectPath.contains("Pub\\Cache") ||
-                       projectPath.contains("Pub/Cache") ||
-                       projectPath.contains("Pub") ||
-                       projectPath.contains(".dart_tool")
-
-    if (!skipRedirect) {
-        val newSubprojectBuildDir = newBuildDir.dir(project.name)
-        project.layout.buildDirectory.value(newSubprojectBuildDir)
     }
 
     tasks.withType<org.gradle.api.tasks.compile.JavaCompile>().configureEach {

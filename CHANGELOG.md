@@ -41,6 +41,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   `dev.nova.assistant/widgets` instead of the `home_widget` plugin.
 - `scripts/release.ps1` runs `scripts/check-16kb.ps1` after the release
   APK build (`-Skip16KbCheck` to bypass).
+- `scripts/check-16kb.ps1` finds Linux and macOS NDK `llvm-readelf` and
+  `zipalign` as well as the Windows `.exe` tools.
 
 ## [0.4.9] - 2026-10-14
 

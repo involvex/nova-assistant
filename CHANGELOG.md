@@ -7,12 +7,31 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Added
+
+- MIT `LICENSE` and F-Droid FOSS hygiene: PDF text extraction via
+  `flutter_pdf_text` (MIT) instead of Syncfusion, Fastlane listing draft,
+  release signing from `ANDROID_KEYSTORE_*` env (no embedded debug keystore),
+  and a draft `fdroid/dev.nova.assistant.yml` recipe.
+- Fastlane / F-Droid listing copy (en-US and de-DE) and four phone screenshots.
+- Android product flavors `play` (default) and `foss`. The FOSS build omits
+  MediaPipe inference, rejects imported `.task` models, and excludes Google
+  Play / GMS / Firebase / Data Transport from the runtime classpath.
+
 ### Changed
 
 - Strip leftover session `7abc09` `AGENT_DBG` ingest instrumentation from Dart
   and the Android prefs scrub (scrub behavior unchanged).
 - Diffusion / Z-Image download progress now persists on the existing 200ms
   throttle instead of rewriting the download list on every socket chunk.
+- Adult Mode is off until the user opts in.
+- Privacy copy is local-first: optional cloud chat, remote LAN inference,
+  Hugging Face downloads, MCP, and some tools can send data off the device
+  when enabled or used.
+- Cleartext HTTP is disabled except for localhost / emulator loopback.
+- CI, CodeQL, and GitHub Release APK builds use `--flavor play`.
+- `scripts/release.ps1` builds `--flavor play` by default (`-Flavor foss`
+  for the F-Droid APK) and looks for the flavored artifact names.
 
 ## [0.4.9] - 2026-10-14
 

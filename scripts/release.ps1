@@ -15,12 +15,18 @@
 
 .EXAMPLE
   ./scripts/release.ps1 -NoPush -SkipBuild
+
+.EXAMPLE
+  ./scripts/release.ps1 -Flavor foss
 #>
 param(
     [ValidateSet('patch', 'minor', 'major')]
     [string] $Bump = 'patch',
 
     [string] $Message = '',
+
+    [ValidateSet('play', 'foss')]
+    [string] $Flavor = 'play',
 
     [switch] $DryRun,
     [switch] $NoPush,
@@ -186,8 +192,22 @@ function Add-FastlaneChangelog {
     if (-not $text.EndsWith("`n")) {
         $text += "`n"
     }
+    # Keep a pre-written listing changelog (e.g. fastlane/.../changelogs/9.txt)
+    # instead of replacing it with the default "vX.Y.Z" release message.
+    if ((Test-Path $path) -and [string]::IsNullOrWhiteSpace($Bullet) -eq $false) {
+        $existing = (Get-Content $path -Raw).Trim()
+        $defaultBullet = $Bullet.Trim() -match '^v\d+\.\d+\.\d+$'
+        if ($existing.Length -gt 0 -and $defaultBullet) {
+            if ($DryRun) {
+                Write-Host "[dry-run] Keep existing F-Droid changelog $path" -ForegroundColor Yellow
+                return $path
+            }
+            Write-Step "Keeping existing F-Droid changelog $path"
+            return $path
+        }
+    }
     if ($DryRun) {
-        Write-Host "[dry-run] Write F-Droid changelog $path:`n$text" -ForegroundColor Yellow
+        Write-Host "[dry-run] Write F-Droid changelog ${path}:`n$text" -ForegroundColor Yellow
         return $path
     }
     if (-not (Test-Path $dir)) {
@@ -288,15 +308,21 @@ if (-not $SkipTests) {
 if (-not $SkipBuild) {
     if ($AppBundle) {
         Invoke-OrPrint `
-            -Command @('flutter', 'build', 'appbundle', '--release') `
-            -Description 'flutter build appbundle --release'
+            -Command @(
+                'flutter', 'build', 'appbundle', '--release',
+                '--flavor', $Flavor,
+                '--no-tree-shake-icons'
+            ) `
+            -Description "flutter build appbundle --release --flavor $Flavor"
     } else {
         Invoke-OrPrint `
             -Command @(
                 'flutter', 'build', 'apk', '--release',
-                '--target-platform', 'android-arm64'
+                '--flavor', $Flavor,
+                '--target-platform', 'android-arm64',
+                '--no-tree-shake-icons'
             ) `
-            -Description 'flutter build apk --release (arm64)'
+            -Description "flutter build apk --release --flavor $Flavor (arm64)"
     }
 } elseif ($DryRun) {
     Write-Host '[dry-run] Skipping release build (-SkipBuild)' -ForegroundColor Yellow
@@ -328,12 +354,14 @@ if ($NoPush) {
 
 if (-not $SkipBuild -and -not $DryRun) {
     if ($AppBundle) {
-        $artifact = Join-Path $RepoRoot 'build\app\outputs\bundle\release\app-release.aab'
+        $artifact = Join-Path $RepoRoot "build\app\outputs\bundle\${Flavor}Release\app-$Flavor-release.aab"
     } else {
-        $artifact = Join-Path $RepoRoot 'build\app\outputs\flutter-apk\app-release.apk'
+        $artifact = Join-Path $RepoRoot "build\app\outputs\flutter-apk\app-$Flavor-release.apk"
     }
     if (Test-Path $artifact) {
         Write-Host "Artifact: $artifact" -ForegroundColor Green
+    } else {
+        Write-Host "Expected artifact not found: $artifact" -ForegroundColor Yellow
     }
 }
 

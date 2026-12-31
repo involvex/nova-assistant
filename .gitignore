@@ -119,6 +119,7 @@ app.*.symbols
 *.png
 !fastlane/metadata/android/en-US/images/icon.png
 !fastlane/metadata/android/en-US/images/phoneScreenshots/*.png
+!fastlane/metadata/android/de-DE/images/phoneScreenshots/*.png
 
 # Stale Android tree backups
 android.backup/

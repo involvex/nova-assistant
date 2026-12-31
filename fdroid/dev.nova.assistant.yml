@@ -1,9 +1,9 @@
 # DRAFT — not for fdroiddata submission. Copy/adapt into f-droid/fdroiddata/metadata/.
 # Upstream: https://github.com/involvex/nova-assistant
 #
-# Builds.commit: v0.4.9 does not contain the fastlane listing (descriptions,
-# changelogs, screenshots). First submission should use the next tagged release
-# (e.g. v0.4.10 / versionCode 9) after that listing lands on main.
+# Builds.commit: v0.4.10 / versionCode 9 is the first tagged release that
+# contains the Fastlane listing (descriptions, changelogs, screenshots) and the
+# foss flavor. Copy/adapt this file into fdroiddata after that tag exists.
 
 AntiFeatures:
   - NonFreeNet
@@ -28,9 +28,9 @@ MaintainerNotes: |-
   F-Droid maintainers at submission time.
 
 Builds:
-  - versionName: '0.4.9'
-    versionCode: 8
-    commit: v0.4.9
+  - versionName: '0.4.10'
+    versionCode: 9
+    commit: v0.4.10
     output: build/app/outputs/flutter-apk/app-foss-release.apk
     srclibs:
       - flutter@3.48.0-0.5.pre
@@ -58,5 +58,5 @@ Builds:
 AutoUpdateMode: Version v%v
 UpdateCheckMode: Tags
 UpdateCheckData: pubspec.yaml|version:\s.+\+(\d+)|.|version:\s(.+)\+
-CurrentVersion: '0.4.9'
-CurrentVersionCode: 8
+CurrentVersion: '0.4.10'
+CurrentVersionCode: 9

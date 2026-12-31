@@ -1,7 +1,12 @@
+import 'package:flutter/services.dart';
+import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+import 'package:markdown/markdown.dart' as md;
 import 'package:material_ui/material_ui.dart';
 import 'package:nova_assistant/models/chat_bubble_theme.dart';
 import 'package:nova_assistant/models/chat_message.dart';
-import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
+
+const String kCopyCodeTooltip = 'Copy code';
+const String kCodeCopiedMessage = 'Code copied';
 
 class ChatBubble extends StatelessWidget {
   final ChatMessage message;
@@ -180,6 +185,9 @@ class ChatBubble extends StatelessWidget {
                                 borderRadius: BorderRadius.circular(8),
                               ),
                             ),
+                            builders: <String, MarkdownElementBuilder>{
+                              'pre': _CodeBlockCopyBuilder(),
+                            },
                           ),
                           if (message.wasCancelled)
                             Padding(
@@ -478,6 +486,62 @@ class ChatBubble extends StatelessWidget {
     final seconds = ms / 1000;
     return '${seconds.toStringAsFixed(1)}s';
   }
+}
+
+class _CodeBlockCopyBuilder extends MarkdownElementBuilder {
+  @override
+  bool isBlockElement() => true;
+
+  // visitText must return a widget: a registered `pre` builder skips the
+  // default rich-text path, and a null child would drop the code.
+  @override
+  Widget? visitText(md.Text text, TextStyle? preferredStyle) =>
+      Text(text.text, style: preferredStyle);
+
+  @override
+  Widget? visitElementAfterWithContext(
+    BuildContext context,
+    md.Element element,
+    TextStyle? preferredStyle,
+    TextStyle? parentStyle,
+  ) {
+    final code = element.textContent.replaceFirst(RegExp(r'\n$'), '');
+    final codeStyle =
+        preferredStyle ??
+        parentStyle ??
+        const TextStyle(fontFamily: 'monospace', fontSize: 13);
+
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        Align(
+          alignment: Alignment.centerRight,
+          child: IconButton(
+            tooltip: kCopyCodeTooltip,
+            visualDensity: VisualDensity.compact,
+            iconSize: 16,
+            color: Colors.white70,
+            icon: const Icon(Icons.copy),
+            onPressed: () => _copyCodeBlock(context, code),
+          ),
+        ),
+        SingleChildScrollView(
+          scrollDirection: Axis.horizontal,
+          padding: const EdgeInsets.fromLTRB(8, 0, 8, 8),
+          child: Text(code, style: codeStyle),
+        ),
+      ],
+    );
+  }
+}
+
+Future<void> _copyCodeBlock(BuildContext context, String code) async {
+  await Clipboard.setData(ClipboardData(text: code));
+  if (!context.mounted) {
+    return;
+  }
+  ScaffoldMessenger.maybeOf(context)
+      ?.showSnackBar(const SnackBar(content: Text(kCodeCopiedMessage)));
 }
 
 class _BubbleAction extends StatelessWidget {

@@ -486,15 +486,15 @@ These are small, high-value additions that can be implemented quickly:
 |---|---------|--------|--------|--------|
 | 38 | Unread message indicator — badge on chat history icon when new messages arrive | Low | Medium | Open |
 | 39 | Message copy with attribution — copy includes model name and timestamp | Low | Low | Open |
-| 40 | Pull-to-refresh conversation list | Low | Low | Open |
+| 40 | Pull-to-refresh conversation list | Low | Low | Done |
 | 41 | Swipe to archive/conversation | Medium | Medium | Open |
 | 42 | Gesture-based screenshot — three-finger swipe to capture screen | Medium | Medium | Open |
-| 43 | Screen timeout control — keep screen on during streaming | Low | Medium | Open |
+| 43 | Screen timeout control — keep screen on during streaming | Low | Medium | Done |
 | 44 | Vibration feedback on send / tool execution | Low | Low | Open |
 | 45 | Haptic feedback toggle in settings | Low | Low | Open |
 | 46 | Animated theme transitions | Low | Low | Open |
-| 47 | Model storage breakdown in settings (MB per model) | Low | Medium | Open |
-| 48 | Copy code blocks with one tap — dedicated copy button on code blocks | Low | Medium | Open |
+| 47 | Model storage breakdown in settings (MB per model) | Low | Medium | Done |
+| 48 | Copy code blocks with one tap — dedicated copy button on code blocks | Low | Medium | Done |
 | 49 | Regenerate last response — retry the last assistant message | Low | Medium | Open |
 | 50 | Quick model switch from chat — chip to swap model mid-conversation | Low | Medium | Open |
 | 51 | Conversation rename from header — tap title to rename in-place | Low | Low | Open |

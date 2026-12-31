@@ -24,7 +24,7 @@ Also available to other agents via [`.agents/skills/nova-dev`](.agents/skills/no
 - **Tools** — alarms, apps, web, weather, SMS, settings, screenshot
 - **Tasks & notes** — local productivity tools exposed to the model
 - **RAG memory** — conversation + custom memories
-- **MCP** — HTTP/SSE and stdio external tools (Streamable HTTP TBD)
+- **MCP** — HTTP/SSE, Streamable HTTP, and stdio external tools
 - **Beginner / Expert** UI modes and onboarding
 - **Battery-aware** idle model unload (safe with active streams)
 
@@ -59,9 +59,11 @@ flutter run -d android
 ### Build
 
 ```bash
-flutter build apk --debug --target-platform android-arm64
-flutter build apk --release
-flutter build appbundle --release
+flutter build apk --debug --flavor play --target-platform android-arm64
+flutter build apk --debug --flavor foss --target-platform android-arm64
+flutter build apk --release --flavor play
+flutter build apk --release --flavor foss
+flutter build appbundle --release --flavor play
 ```
 
 ### Agent-assisted setup

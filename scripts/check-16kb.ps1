@@ -31,14 +31,16 @@ function Get-AndroidSdkDir {
         $env:ANDROID_HOME,
         $env:ANDROID_SDK_ROOT
     )
-    $localProps = Join-Path $RepoRoot 'android\local.properties'
+    $localProps = Join-Path $RepoRoot (Join-Path 'android' 'local.properties')
     if (Test-Path $localProps) {
         $sdkLine = Get-Content $localProps | Where-Object { $_ -match '^sdk\.dir=' } | Select-Object -First 1
         if ($sdkLine) {
             $candidates += ($sdkLine -replace '^sdk\.dir=', '' -replace '\\\\', '\')
         }
     }
-    $candidates += (Join-Path $env:LOCALAPPDATA 'Android\Sdk')
+    if (-not [string]::IsNullOrWhiteSpace($env:LOCALAPPDATA)) {
+        $candidates += (Join-Path $env:LOCALAPPDATA 'Android\Sdk')
+    }
 
     foreach ($candidate in $candidates) {
         if (-not [string]::IsNullOrWhiteSpace($candidate) -and (Test-Path $candidate)) {
@@ -49,7 +51,7 @@ function Get-AndroidSdkDir {
 }
 
 function Get-NewestApk {
-    $outDir = Join-Path $RepoRoot 'build\app\outputs\flutter-apk'
+    $outDir = Join-Path $RepoRoot 'build/app/outputs/flutter-apk'
     if (-not (Test-Path $outDir)) {
         throw "No APK output directory at $outDir"
     }
@@ -66,6 +68,32 @@ function Get-NewestApk {
     throw "No APK found under $outDir"
 }
 
+function Get-NdkHostTags {
+    @(
+        'windows-x86_64',
+        'linux-x86_64',
+        'darwin-x86_64',
+        'darwin-arm64'
+    )
+}
+
+function Find-NdkReadElf {
+    param(
+        [Parameter(Mandatory)]
+        [string] $NdkDir
+    )
+    foreach ($tag in Get-NdkHostTags) {
+        foreach ($name in @('llvm-readelf.exe', 'llvm-readelf')) {
+            $candidate = Join-Path $NdkDir (Join-Path 'toolchains' (Join-Path 'llvm' (Join-Path 'prebuilt' (Join-Path $tag (Join-Path 'bin' $name)))))
+            if (Test-Path $candidate) {
+                return $candidate
+            }
+        }
+    }
+
+    return $null
+}
+
 function Get-ReadElfPath {
     param(
         [Parameter(Mandatory)]
@@ -73,8 +101,9 @@ function Get-ReadElfPath {
         [Parameter(Mandatory)]
         [string] $PreferredNdk
     )
-    $preferred = Join-Path $SdkDir "ndk\$PreferredNdk\toolchains\llvm\prebuilt\windows-x86_64\bin\llvm-readelf.exe"
-    if (Test-Path $preferred) {
+    $preferredDir = Join-Path $SdkDir (Join-Path 'ndk' $PreferredNdk)
+    $preferred = Find-NdkReadElf -NdkDir $preferredDir
+    if ($preferred) {
         return $preferred
     }
     $ndkRoot = Join-Path $SdkDir 'ndk'
@@ -85,10 +114,11 @@ function Get-ReadElfPath {
     if (-not $newest) {
         throw "No NDK installations under $ndkRoot"
     }
-    $fallback = Join-Path $newest.FullName 'toolchains\llvm\prebuilt\windows-x86_64\bin\llvm-readelf.exe'
-    if (-not (Test-Path $fallback)) {
-        throw "llvm-readelf.exe not found under $($newest.FullName)"
+    $fallback = Find-NdkReadElf -NdkDir $newest.FullName
+    if (-not $fallback) {
+        throw "llvm-readelf not found under $($newest.FullName)"
     }
+
     return $fallback
 }
 
@@ -105,11 +135,13 @@ function Get-ZipAlignPath {
     if (-not $newest) {
         throw "No Android build-tools installed under $buildTools"
     }
-    $zipalign = Join-Path $newest.FullName 'zipalign.exe'
-    if (-not (Test-Path $zipalign)) {
-        throw "zipalign.exe not found at $zipalign"
+    foreach ($name in @('zipalign.exe', 'zipalign')) {
+        $zipalign = Join-Path $newest.FullName $name
+        if (Test-Path $zipalign) {
+            return $zipalign
+        }
     }
-    return $zipalign
+    throw "zipalign not found under $($newest.FullName)"
 }
 
 function Convert-HexUInt64 {

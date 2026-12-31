@@ -111,8 +111,8 @@ Human-readable docs also live in [`docs/`](docs/) (GitHub Pages).
 - [x] Response regeneration (reroll)
 - [x] Parallel session management
 - [x] Platform adaptation helpers
-- [ ] In-chat message search (filter within current thread)
-- [ ] Battery-aware model switching (auto-downgrade on low battery)
+- [x] In-chat message search (filter within current thread)
+- [x] Battery-aware model switching (auto-downgrade on low battery)
 
 ---
 
@@ -178,22 +178,22 @@ Human-readable docs also live in [`docs/`](docs/) (GitHub Pages).
 |---------|--------|-------|
 | Conversation branching | ✅ Done | `forkConversation` in ChatHistoryService |
 | Share message sheet | ✅ Done | Android share intent integration |
-| In-chat message search | Open | Filter within current thread (not inter-conversation) |
-| Battery-aware model switching | Open | Auto-downgrade to lighter model on low battery |
-| Chat wallpaper / bubble theme | Open | Personalization beyond light/dark mode |
-| Context window visualization | Open | Progress bar showing tokens used vs limit |
+| In-chat message search | ✅ Done | Filter within current thread (`InChatSearchBar`) |
+| Battery-aware model switching | ✅ Done | Auto-downgrade to lighter model on low battery |
+| Chat wallpaper / bubble theme | ✅ Done | Personalization beyond light/dark mode |
+| Context window visualization | ✅ Done | Progress bar showing tokens used vs limit |
 | Model benchmarking tool | Open | Compare response quality/speed across models |
 | Structured data rendering | Open | Interactive tables and checklists in chat |
 | Smart quick actions | Open | Context-aware action chips (translate, task, email) |
 | In-chat code execution | Open | Sandboxed run_code tool for code snippets |
 | Calendar/event tools | Open | Create/list events via CalendarContract |
-| Pull-to-refresh conversation list | Open | Standard UX pattern |
-| Model storage breakdown | Open | Show MB per model in settings |
-| Screen timeout during streaming | Open | Keep awake during generation |
+| Pull-to-refresh conversation list | ✅ Done | Standard UX pattern |
+| Model storage breakdown | ✅ Done | Show MB per model in settings |
+| Screen timeout during streaming | ✅ Done | Keep awake during generation |
 | Continuous dictation | Open | `record` package unused beyond STT |
 | Free-RAM gate before Gemma 4 | Open | Soft warning exists |
 | Strip `AGENT_DBG` | ✅ Done | Hygiene after soak |
 | Desktop (Windows) scaffold | Open | Large platform lift |
 | Wake word | Open | Battery/privacy cost |
 | Custom tool creator UI | Open | After MCP HTTP soak |
-| Clipboard-aware analysis | Open | "Analyze clipboard" quick action |
+| Clipboard-aware analysis | ✅ Done | "Analyze clipboard" quick action |

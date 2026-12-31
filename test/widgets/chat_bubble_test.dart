@@ -1,6 +1,7 @@
-import 'package:material_ui/material_ui.dart';
+import 'package:flutter/services.dart';
 import 'package:flutter_markdown_plus/flutter_markdown_plus.dart';
 import 'package:flutter_test/flutter_test.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nova_assistant/models/chat_message.dart';
 import 'package:nova_assistant/widgets/chat_bubble.dart';
 
@@ -218,6 +219,113 @@ void main() {
 
       // MarkdownBody should be present
       expect(find.byType(MarkdownBody), findsOneWidget);
+    });
+
+    testWidgets('shows copy button on fenced code blocks', (tester) async {
+      final message = ChatMessage(
+        id: '11',
+        text: 'Here is code:\n```dart\nprint("hi");\n```',
+        isUser: false,
+        timestamp: DateTime(2026, 7, 5, 14, 30),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: ChatBubble(message: message)),
+        ),
+      );
+
+      expect(find.byTooltip(kCopyCodeTooltip), findsOneWidget);
+      expect(find.text('print("hi");'), findsOneWidget);
+    });
+
+    testWidgets('hides copy button when message has no fenced code', (
+      tester,
+    ) async {
+      final message = ChatMessage(
+        id: '12',
+        text: 'Plain text with `inline` code',
+        isUser: false,
+        timestamp: DateTime(2026, 7, 5, 14, 30),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: ChatBubble(message: message)),
+        ),
+      );
+
+      expect(find.byTooltip(kCopyCodeTooltip), findsNothing);
+    });
+
+    testWidgets('copy button writes fenced code to the clipboard', (
+      tester,
+    ) async {
+      String? clipboardText;
+      tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+        SystemChannels.platform,
+        (MethodCall call) async {
+          if (call.method == 'Clipboard.setData') {
+            final args = call.arguments as Map<Object?, Object?>;
+            clipboardText = args['text'] as String?;
+
+            return null;
+          }
+          if (call.method == 'Clipboard.getData') {
+            return <String, Object?>{'text': clipboardText};
+          }
+
+          return null;
+        },
+      );
+      addTearDown(() {
+        tester.binding.defaultBinaryMessenger.setMockMethodCallHandler(
+          SystemChannels.platform,
+          null,
+        );
+      });
+
+      final message = ChatMessage(
+        id: '13',
+        text: '```\ncopy me\n```',
+        isUser: false,
+        timestamp: DateTime(2026, 7, 5, 14, 30),
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: ChatBubble(message: message)),
+        ),
+      );
+
+      await tester.tap(find.byTooltip(kCopyCodeTooltip));
+      await tester.pump();
+
+      expect(clipboardText, 'copy me');
+      expect(find.text(kCodeCopiedMessage), findsOneWidget);
+    });
+
+    testWidgets('renders fenced code safely while streaming', (tester) async {
+      final message = ChatMessage(
+        id: '14',
+        text: '```dart\nprint("stream");\n```',
+        isUser: false,
+        timestamp: DateTime(2026, 7, 5, 14, 30),
+        isStreaming: true,
+      );
+
+      await tester.pumpWidget(
+        MaterialApp(
+          home: Scaffold(body: ChatBubble(message: message)),
+        ),
+      );
+
+      expect(find.text('print("stream");'), findsOneWidget);
+      expect(find.byTooltip(kCopyCodeTooltip), findsOneWidget);
+      expect(tester.takeException(), isNull);
+
+      final markdown = tester.widget<MarkdownBody>(find.byType(MarkdownBody));
+      expect(markdown.selectable, isFalse);
     });
   });
 }

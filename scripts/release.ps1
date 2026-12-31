@@ -32,6 +32,7 @@ param(
     [switch] $NoPush,
     [switch] $SkipTests,
     [switch] $SkipBuild,
+    [switch] $Skip16KbCheck,
     [switch] $AppBundle
 )
 
@@ -326,6 +327,23 @@ if (-not $SkipBuild) {
     }
 } elseif ($DryRun) {
     Write-Host '[dry-run] Skipping release build (-SkipBuild)' -ForegroundColor Yellow
+}
+
+if (-not $SkipBuild -and -not $AppBundle -and -not $Skip16KbCheck) {
+    $releaseApk = Join-Path $RepoRoot "build\app\outputs\flutter-apk\app-$Flavor-release.apk"
+    Invoke-OrPrint `
+        -Command @(
+            'powershell', '-NoProfile', '-ExecutionPolicy', 'Bypass', '-File',
+            (Join-Path $PSScriptRoot 'check-16kb.ps1'),
+            '-ApkPath', $releaseApk
+        ) `
+        -Description "16 KB page-size check $releaseApk"
+} elseif ($DryRun -and $Skip16KbCheck) {
+    Write-Host '[dry-run] Skipping 16 KB check (-Skip16KbCheck)' -ForegroundColor Yellow
+} elseif ($DryRun -and $AppBundle) {
+    Write-Host '[dry-run] Skipping 16 KB check (app bundle build)' -ForegroundColor Yellow
+} elseif ($DryRun -and $SkipBuild) {
+    Write-Host '[dry-run] Skipping 16 KB check (-SkipBuild)' -ForegroundColor Yellow
 }
 
 $commitMsg = "chore(release): v$newVersion"

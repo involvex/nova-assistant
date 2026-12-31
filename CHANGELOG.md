@@ -34,6 +34,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   for the F-Droid APK) and looks for the flavored artifact names.
 - Material widgets now import `package:material_ui/material_ui.dart`
   instead of the deprecated `package:flutter/material.dart`.
+- Android PDF text extraction no longer ships JP2ForAndroid /
+  `libopenjpeg.so` (4 KB ELF-aligned; JPEG2000 images in PDFs are not
+  decoded). Home-screen widgets talk to native code over
+  `dev.nova.assistant/widgets` instead of the `home_widget` plugin.
+- `scripts/release.ps1` runs `scripts/check-16kb.ps1` after the release
+  APK build (`-Skip16KbCheck` to bypass).
 
 ## [0.4.9] - 2026-10-14
 

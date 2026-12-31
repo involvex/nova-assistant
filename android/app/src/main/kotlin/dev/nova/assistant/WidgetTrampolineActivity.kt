@@ -7,7 +7,7 @@ import android.util.Log
 /**
  * Trampoline activity for widget button taps.
  * Launches instantly (singleTop, no animation) to handle the tap,
- * saves the action to the same SharedPreferences that home_widget uses,
+ * saves the action to the same SharedPreferences that WidgetService reads,
  * and immediately launches MainActivity.
  *
  * Avoids Android 12+ background activity launch restrictions that apply
@@ -29,8 +29,7 @@ class WidgetTrampolineActivity : androidx.appcompat.app.AppCompatActivity() {
 
         Log.d("NovaTrampoline", "Widget tap: $action")
 
-        // Write to the same SharedPreferences file that home_widget uses.
-        // HomeWidgetPlugin.kt line 270: PREFERENCES = "HomeWidgetPreferences"
+        // Same prefs file WidgetService / NovaChannelRegistrar read.
         val prefs = getSharedPreferences("HomeWidgetPreferences", MODE_PRIVATE)
         prefs.edit().putString(WIDGET_ACTION_KEY, action).apply()
 

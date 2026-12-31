@@ -1,7 +1,7 @@
 import 'dart:async';
 
 import 'package:flutter/foundation.dart';
-import 'package:home_widget/home_widget.dart';
+import 'package:flutter/services.dart';
 
 import 'package:nova_assistant/models/task.dart';
 import 'package:nova_assistant/models/note.dart';
@@ -14,7 +14,9 @@ class WidgetService {
   static WidgetService get instance => _instance ??= WidgetService._();
   WidgetService._();
 
-  static const _appGroupId = 'dev.nova.assistant.widget';
+  static const MethodChannel _channel = MethodChannel(
+    'dev.nova.assistant/widgets',
+  );
 
   static const _tasksCountKey = 'tasks_count';
   static const _notesCountKey = 'notes_count';
@@ -34,8 +36,6 @@ class WidgetService {
   Future<void> initialize() async {
     if (_initialized) return;
     _initialized = true;
-
-    await HomeWidget.setAppGroupId(_appGroupId);
 
     _listenForWidgetActions();
 
@@ -64,14 +64,14 @@ class WidgetService {
       _,
     ) async {
       try {
-        final action = await HomeWidget.getWidgetData<String>(_widgetActionKey);
+        final action = await _getWidgetData(_widgetActionKey);
         if (action != null && action.isNotEmpty && !_isSystemAction(action)) {
           _widgetActionController.add(action);
-          await HomeWidget.saveWidgetData<String>(_widgetActionKey, '');
+          await _saveWidgetDataValue(_widgetActionKey, '');
         } else if (action != null &&
             action.isNotEmpty &&
             _isSystemAction(action)) {
-          await HomeWidget.saveWidgetData<String>(_widgetActionKey, '');
+          await _saveWidgetDataValue(_widgetActionKey, '');
         }
       } catch (_) {}
     });
@@ -110,10 +110,7 @@ class WidgetService {
     });
 
     try {
-      await HomeWidget.updateWidget(
-        androidName: 'widget.StatsWidgetProvider',
-        iOSName: 'StatsWidget',
-      );
+      await _updateWidget('widget.StatsWidgetProvider');
     } catch (e) {
       debugPrint('WidgetService.updateStatsWidget error: $e');
     }
@@ -121,11 +118,8 @@ class WidgetService {
 
   Future<void> _updateModelStatus(String status) async {
     try {
-      await HomeWidget.saveWidgetData<String>(_modelStatusKey, status);
-      await HomeWidget.updateWidget(
-        androidName: 'widget.AtAGlanceWidgetProvider',
-        iOSName: 'AtAGlanceWidget',
-      );
+      await _saveWidgetDataValue(_modelStatusKey, status);
+      await _updateWidget('widget.AtAGlanceWidgetProvider');
     } catch (e) {
       debugPrint('WidgetService._updateModelStatus error: $e');
     }
@@ -135,18 +129,9 @@ class WidgetService {
     await _updateAllStats();
     try {
       await Future.wait([
-        HomeWidget.updateWidget(
-          androidName: 'widget.QuickActionsWidgetProvider',
-          iOSName: 'QuickActionsWidget',
-        ),
-        HomeWidget.updateWidget(
-          androidName: 'widget.AtAGlanceWidgetProvider',
-          iOSName: 'AtAGlanceWidget',
-        ),
-        HomeWidget.updateWidget(
-          androidName: 'widget.StatsWidgetProvider',
-          iOSName: 'StatsWidget',
-        ),
+        _updateWidget('widget.QuickActionsWidgetProvider'),
+        _updateWidget('widget.AtAGlanceWidgetProvider'),
+        _updateWidget('widget.StatsWidgetProvider'),
       ]);
     } catch (e) {
       debugPrint('WidgetService.updateAllWidgets error: $e');
@@ -156,11 +141,36 @@ class WidgetService {
   Future<void> _saveWidgetData(Map<String, int> data) async {
     try {
       await Future.wait(
-        data.entries.map((e) => HomeWidget.saveWidgetData<int>(e.key, e.value)),
+        data.entries.map((e) => _saveWidgetDataValue(e.key, e.value)),
       );
     } catch (e) {
       debugPrint('WidgetService._saveWidgetData error: $e');
     }
+  }
+
+  Future<void> _saveWidgetDataValue(String key, Object? value) async {
+    await _channel.invokeMethod<void>('saveWidgetData', <String, Object?>{
+      'key': key,
+      'value': value,
+    });
+  }
+
+  Future<String?> _getWidgetData(String key) async {
+    final value = await _channel.invokeMethod<Object?>(
+      'getWidgetData',
+      <String, Object?>{'key': key},
+    );
+    if (value is String) {
+      return value;
+    }
+
+    return value?.toString();
+  }
+
+  Future<void> _updateWidget(String androidName) async {
+    await _channel.invokeMethod<void>('updateWidget', <String, Object?>{
+      'androidName': androidName,
+    });
   }
 
   void dispose() {

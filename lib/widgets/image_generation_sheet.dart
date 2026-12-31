@@ -1,7 +1,7 @@
 import 'dart:async';
 import 'dart:typed_data';
 
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nova_assistant/models/adult_mode_policy.dart';
 import 'package:nova_assistant/models/diffusion_model_info.dart';
 import 'package:nova_assistant/screens/settings_screen.dart';

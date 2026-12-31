@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 class NameSetupScreen extends StatefulWidget {
   final void Function(String name) onNameEntered;

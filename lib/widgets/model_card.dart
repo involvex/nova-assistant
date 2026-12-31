@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:nova_assistant/models/model_info.dart';
 import 'package:nova_assistant/widgets/model_capability_badge.dart';
 

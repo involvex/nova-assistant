@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 /// Named app color palettes for Material chrome and chat bubbles.
 enum NovaPaletteId {

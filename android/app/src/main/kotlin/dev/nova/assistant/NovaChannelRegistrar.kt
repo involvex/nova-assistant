@@ -3,6 +3,8 @@ package dev.nova.assistant
 import android.app.Activity
 import android.app.ActivityManager
 import android.app.role.RoleManager
+import android.appwidget.AppWidgetManager
+import android.content.ComponentName
 import android.content.Context
 import android.content.Intent
 import android.os.Build
@@ -23,6 +25,11 @@ object NovaChannelRegistrar {
     // ── Share helpers (moved from MainActivity) ──────────────────────────
     private const val SHARE_PREFS_NAME = "NovaSharePreferences"
     private const val PENDING_SHARE_KEY = "nova_pending_share"
+
+    // Shared with StatsWidgetProvider, WidgetTrampolineActivity, and older
+    // installs that already wrote this file via the former home_widget plugin.
+    private const val WIDGET_PREFS_NAME = "HomeWidgetPreferences"
+    private const val WIDGET_DOUBLE_PREFIX = "home_widget.double."
 
     @Volatile
     private var pendingShareText: String? = null
@@ -189,6 +196,42 @@ object NovaChannelRegistrar {
                 }
             }
 
+        // ── Home-screen widgets ─────────────────────────────────────────
+        MethodChannel(messenger, "dev.nova.assistant/widgets")
+            .setMethodCallHandler { call, result ->
+                try {
+                    when (call.method) {
+                        "saveWidgetData" -> {
+                            val key = call.argument<String>("key")
+                                ?: throw IllegalArgumentException("key required")
+                            result.success(
+                                saveWidgetData(
+                                    appContext,
+                                    key,
+                                    call.argument<Any>("value"),
+                                ),
+                            )
+                        }
+                        "getWidgetData" -> {
+                            val key = call.argument<String>("key")
+                                ?: throw IllegalArgumentException("key required")
+                            result.success(getWidgetData(appContext, key))
+                        }
+                        "updateWidget" -> {
+                            val androidName = call.argument<String>("androidName")
+                                ?: throw IllegalArgumentException(
+                                    "androidName required",
+                                )
+                            updateHomeWidget(appContext, androidName)
+                            result.success(true)
+                        }
+                        else -> result.notImplemented()
+                    }
+                } catch (e: Exception) {
+                    result.error("WIDGET_ERROR", e.message, null)
+                }
+            }
+
         // ── Image generation ────────────────────────────────────────────
         ImageGenerationService.registerWith(messenger, appContext)
 
@@ -321,5 +364,60 @@ object NovaChannelRegistrar {
             return powerManager.isIgnoringBatteryOptimizations(context.packageName)
         }
         return true
+    }
+
+    private fun widgetPrefs(context: Context) =
+        context.getSharedPreferences(WIDGET_PREFS_NAME, Context.MODE_PRIVATE)
+
+    private fun saveWidgetData(context: Context, key: String, value: Any?): Boolean {
+        val editor = widgetPrefs(context).edit()
+        if (value == null) {
+            editor.remove(key)
+            editor.remove("$WIDGET_DOUBLE_PREFIX$key")
+            return editor.commit()
+        }
+
+        editor.putBoolean("$WIDGET_DOUBLE_PREFIX$key", value is Double)
+        when (value) {
+            is Boolean -> editor.putBoolean(key, value)
+            is Float -> editor.putFloat(key, value)
+            is String -> editor.putString(key, value)
+            is Double -> editor.putLong(key, java.lang.Double.doubleToRawLongBits(value))
+            is Int -> editor.putInt(key, value)
+            is Long -> editor.putLong(key, value)
+            else -> throw IllegalArgumentException(
+                "Unsupported widget value type ${value.javaClass.simpleName}",
+            )
+        }
+
+        return editor.commit()
+    }
+
+    private fun getWidgetData(context: Context, key: String): Any? {
+        val prefs = widgetPrefs(context)
+        val value = prefs.all[key] ?: return null
+        if (value is Long && prefs.getBoolean("$WIDGET_DOUBLE_PREFIX$key", false)) {
+            return java.lang.Double.longBitsToDouble(value)
+        }
+
+        return value
+    }
+
+    private fun updateHomeWidget(context: Context, androidName: String) {
+        val className = if (androidName.startsWith("${context.packageName}.")) {
+            androidName
+        } else {
+            "${context.packageName}.$androidName"
+        }
+        val javaClass = Class.forName(className)
+        val intent = Intent(context, javaClass).apply {
+            action = AppWidgetManager.ACTION_APPWIDGET_UPDATE
+            putExtra(
+                AppWidgetManager.EXTRA_APPWIDGET_IDS,
+                AppWidgetManager.getInstance(context.applicationContext)
+                    .getAppWidgetIds(ComponentName(context, javaClass)),
+            )
+        }
+        context.sendBroadcast(intent)
     }
 }

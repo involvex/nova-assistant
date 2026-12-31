@@ -2,8 +2,6 @@ allprojects {
     repositories {
         google()
         mavenCentral()
-        // flutter_pdf_text runtime JP2 decoder (com.github.Tgo1014:JP2ForAndroid).
-        maven { url = uri("https://jitpack.io") }
     }
 }
 

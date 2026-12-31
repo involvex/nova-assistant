@@ -36,6 +36,7 @@ android {
 
 dependencies {
     implementation("com.tom-roush:pdfbox-android:2.0.27.0")
-    // JP2 image decoding; resolved from JitPack (see root android/build.gradle.kts).
-    runtimeOnly("com.github.Tgo1014:JP2ForAndroid:1.0.4")
+    // JPEG2000/JPX decode (JP2ForAndroid / libopenjpeg.so) is omitted: the
+    // published native library is 4 KB ELF-aligned and fails Android 16 KB
+    // page-size checks. Nova only extracts PDF text, which does not need JPX.
 }

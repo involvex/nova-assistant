@@ -140,14 +140,16 @@ R
 ### Build and Release
 
 ```bash
-# Build Android APK (debug)
-flutter build apk --debug
+# Build Android APK (debug). Flavors: play (default) or foss
+flutter build apk --debug --flavor play
+flutter build apk --debug --flavor foss
 
 # Build Android APK (release)
-flutter build apk --release
+flutter build apk --release --flavor play
+flutter build apk --release --flavor foss
 
 # Build Android App Bundle
-flutter build appbundle --release
+flutter build appbundle --release --flavor play
 
 # Build web
 flutter build web --release
@@ -159,15 +161,16 @@ flutter build windows --release
 #### Versioned release (Windows)
 
 ```powershell
-# Default: patch bump, changelog, analyze, test, arm64 release APK, commit, tag, push
+# Default: patch bump, changelog, analyze, test, arm64 play-flavor release APK, commit, tag, push
 ./scripts/release.ps1
 
 # Preview without changing anything
 ./scripts/release.ps1 -DryRun
 
-# Minor/major, custom changelog bullet, local-only
+# Minor/major, custom changelog bullet, local-only, FOSS flavor
 ./scripts/release.ps1 -Bump minor -Message "Settings hubs" -NoPush
 ./scripts/release.ps1 -SkipTests -AppBundle
+./scripts/release.ps1 -Flavor foss
 ```
 
 Requires a clean git working tree and `CHANGELOG.md` with an `## [Unreleased]` section.

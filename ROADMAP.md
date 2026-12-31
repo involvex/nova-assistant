@@ -5,7 +5,7 @@ Human-readable docs also live in [`docs/`](docs/) (GitHub Pages).
 
 ---
 
-## Current Status (v0.4.4)
+## Current Status (v0.4.10)
 
 - [x] Basic chat interface with streaming responses
 - [x] Multiple AI model support (SmolLM, FastVLM, Gemma 3, Gemma 4)

@@ -89,6 +89,17 @@ android {
                 "META-INF/NOTICE.txt",
             )
         }
+        // Drop unused native stacks that fail Android 17's GNU_RELRO 16 KB
+        // end rule. Nova selects only CPU/GPU backends (never NPU / QNN) and
+        // diffusion uses the Z-Image LiteRT host loop, not MediaPipe
+        // ImageGenerator. libimagegenerator_gpu.so has no upstream rebuild.
+        jniLibs {
+            excludes += listOf(
+                "**/libQnn*.so",
+                "**/libLiteRtDispatch_Qualcomm.so",
+                "**/libimagegenerator_gpu.so",
+            )
+        }
     }
 }
 
@@ -134,5 +145,14 @@ configurations.configureEach {
         exclude(group = "com.google.android.gms")
         exclude(group = "com.google.firebase")
         exclude(group = "com.google.android.datatransport")
+    }
+    // shared_preferences_android still pulls DataStore 1.1.7, whose
+    // libdatastore_shared_counter.so fails the 16 KB RELRO-end rule.
+    // 1.2.1 rebuilds that library with a page-aligned RELRO end.
+    resolutionStrategy.eachDependency {
+        if (requested.group == "androidx.datastore") {
+            useVersion("1.2.1")
+            because("16 KB GNU_RELRO end alignment for libdatastore_shared_counter.so")
+        }
     }
 }

@@ -1,11 +1,14 @@
 #Requires -Version 5.1
 <#
 .SYNOPSIS
-  Fail if an APK's arm64 native libraries are not 16 KB page-size aligned.
+  Fail if an APK's arm64 native libraries are not 16 KB page-size compliant.
+
+  Checks ELF LOAD alignment, GNU_RELRO end alignment, and ZIP alignment of
+  uncompressed lib/arm64-v8a/*.so entries.
 
 .PARAMETER ApkPath
-  APK to inspect. Defaults to the newest app-*-release.apk under
-  build/app/outputs/flutter-apk, then the newest debug APK.
+  APK to inspect. Defaults to the newest app-*-{debug,release}.apk under
+  build/app/outputs/flutter-apk (most recently written wins).
 
 .PARAMETER NdkVersion
   Preferred NDK version for llvm-readelf. Falls back to the newest installed NDK.
@@ -55,15 +58,12 @@ function Get-NewestApk {
     if (-not (Test-Path $outDir)) {
         throw "No APK output directory at $outDir"
     }
-    $release = Get-ChildItem $outDir -Filter 'app-*-release.apk' -File -ErrorAction SilentlyContinue |
-        Sort-Object LastWriteTime -Descending
-    if ($release) {
-        return $release[0].FullName
-    }
-    $debug = Get-ChildItem $outDir -Filter 'app-*-debug.apk' -File -ErrorAction SilentlyContinue |
-        Sort-Object LastWriteTime -Descending
-    if ($debug) {
-        return $debug[0].FullName
+    $candidates = @(
+        Get-ChildItem $outDir -Filter 'app-*-release.apk' -File -ErrorAction SilentlyContinue
+        Get-ChildItem $outDir -Filter 'app-*-debug.apk' -File -ErrorAction SilentlyContinue
+    ) | Sort-Object LastWriteTime -Descending
+    if ($candidates) {
+        return $candidates[0].FullName
     }
     throw "No APK found under $outDir"
 }
@@ -194,18 +194,30 @@ try {
             $checkedLibs++
             $dest = Join-Path $tempDir ([System.IO.Path]::GetFileName($entry.FullName))
             [System.IO.Compression.ZipFileExtensions]::ExtractToFile($entry, $dest, $true)
-            $readOut = & $readElf -l $dest 2>&1 | Out-String
+            $readOut = & $readElf -Wl $dest 2>&1 | Out-String
             if ($LASTEXITCODE -ne 0) {
                 $offenders.Add("$($entry.FullName): llvm-readelf failed")
                 continue
             }
             $loadCount = 0
+            $loads = New-Object System.Collections.Generic.List[object]
+            $relroVaddr = $null
+            $relroMemsz = $null
             foreach ($line in ($readOut -split "`r?`n")) {
                 $trimmed = $line.Trim()
-                if (-not $trimmed.StartsWith('LOAD')) {
+                $parts = $trimmed -split '\s+'
+                if ($parts.Count -ge 1 -and $parts[0] -eq 'GNU_RELRO') {
+                    if ($parts.Count -lt 6) {
+                        $offenders.Add("$($entry.FullName): unparsed GNU_RELRO line: $trimmed")
+                        continue
+                    }
+                    $relroVaddr = Convert-HexUInt64 $parts[2]
+                    $relroMemsz = Convert-HexUInt64 $parts[5]
                     continue
                 }
-                $parts = $trimmed -split '\s+'
+                if ($parts.Count -lt 1 -or $parts[0] -ne 'LOAD') {
+                    continue
+                }
                 if ($parts.Count -lt 8) {
                     $offenders.Add("$($entry.FullName): unparsed LOAD line: $trimmed")
                     continue
@@ -213,7 +225,12 @@ try {
                 $loadCount++
                 $offset = Convert-HexUInt64 $parts[1]
                 $vaddr = Convert-HexUInt64 $parts[2]
+                $memsz = Convert-HexUInt64 $parts[5]
                 $align = Convert-HexUInt64 $parts[$parts.Count - 1]
+                $loads.Add([pscustomobject]@{
+                        Vaddr = $vaddr
+                        Memsz = $memsz
+                    })
                 if ($align -lt $MinElfAlign) {
                     $offenders.Add("$($entry.FullName): ELF LOAD align 0x$($align.ToString('X')) < 0x4000")
                     break
@@ -226,6 +243,27 @@ try {
             }
             if ($loadCount -eq 0) {
                 $offenders.Add("$($entry.FullName): no ELF LOAD segments found")
+            }
+            if ($null -ne $relroVaddr) {
+                $relroEnd = $relroVaddr + $relroMemsz
+                $containing = $null
+                foreach ($load in $loads) {
+                    $loadEnd = $load.Vaddr + $load.Memsz
+                    if ($relroVaddr -ge $load.Vaddr -and $relroVaddr -lt $loadEnd) {
+                        $containing = $load
+                        break
+                    }
+                }
+                $relroAligned = (($relroEnd % $PageSize) -eq 0)
+                $relroAtLoadEnd = $false
+                if ($null -ne $containing) {
+                    $relroAtLoadEnd = ($relroEnd -eq ($containing.Vaddr + $containing.Memsz))
+                }
+                if (-not $relroAligned -and -not $relroAtLoadEnd) {
+                    $offenders.Add(
+                        "$($entry.FullName): GNU_RELRO end 0x$($relroEnd.ToString('X')) is not 16 KB aligned and does not match its LOAD end"
+                    )
+                }
             }
         }
     } finally {
@@ -257,5 +295,5 @@ if ($offenders.Count -gt 0) {
     exit 1
 }
 
-Write-Host "16 KB check passed: $checkedLibs arm64 libraries ELF-aligned and ZIP-aligned in $ApkPath" -ForegroundColor Green
+Write-Host "16 KB check passed: $checkedLibs arm64 libraries ELF LOAD-aligned, GNU_RELRO-aligned, and ZIP-aligned in $ApkPath" -ForegroundColor Green
 exit 0

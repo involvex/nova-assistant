@@ -7,6 +7,14 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 
+### Fixed
+
+- Android 16 KB compatibility: exclude unused QNN NPU libraries and
+  MediaPipe `libimagegenerator_gpu.so`, force AndroidX DataStore 1.2.1
+  (RELRO-clean `libdatastore_shared_counter.so`), and extend
+  `scripts/check-16kb.ps1` to enforce the GNU_RELRO end rule that Android
+  17 uses for the debug compatibility dialog.
+
 ## [0.4.10] - 2026-12-31
 
 ### Added
